@@ -45,6 +45,7 @@ lib_fixups: lib_fixups_user_type = {
         'vendor.qti.diaghal@1.0',
         'vendor.qti.hardware.dpmaidlservice-V1-ndk',
         'vendor.qti.hardware.dpmservice@1.0',
+        'vendor.qti.hardware.perf2-V1-ndk',
         'vendor.qti.hardware.qccsyshal@1.0',
         'vendor.qti.hardware.qccsyshal@1.1',
         'vendor.qti.hardware.qccsyshal@1.2',
@@ -52,6 +53,8 @@ lib_fixups: lib_fixups_user_type = {
         'vendor.qti.imsrtpservice@3.0',
         'vendor.qti.imsrtpservice@3.1',
         'vendor.qti.qccvndhal_aidl-V1-ndk',
+        'vendor.qti.qspmhal-V1-ndk',
+        'vendor.qti.qspmhal@1.0',
     ): lib_fixup_vendor_suffix,
 }
 
@@ -77,7 +80,10 @@ blob_fixups: blob_fixups_user_type = {
         .apktool_patch('blob-patches/WfdCommon.patch'),
     'system_ext/bin/horae': blob_fixup()
         .replace_needed('libprotobuf-cpp-lite.so', 'libprotobuf-cpp-lite-21.7.so'),
-    'system_ext/etc/seccomp_policy/tcmd.policy': blob_fixup()
+    (
+        'system_ext/etc/seccomp_policy/perfservice.policy',
+        'system_ext/etc/seccomp_policy/tcmd.policy',
+    ): blob_fixup()
         .add_line_if_missing('lseek: 1'),
     'system_ext/lib64/libwfdservice.so': blob_fixup()
         .replace_needed('android.media.audio.common.types-V4-cpp.so', 'android.media.audio.common.types-V5-cpp.so'),
@@ -120,6 +126,8 @@ blob_fixups: blob_fixups_user_type = {
             r'(service\s+vendor\.dpmd\s+/vendor/bin/vendor\.dpmd\s*\n)',
             r'\1    user root\n'
         ),
+    'vendor/etc/perf/perfconfigstore.xml': blob_fixup()
+        .regex_replace(r'(\n\s*)(<Prop Name="vendor.perf.fps_switch_hyst_time_secs")', r'\1<Prop Name="vendor.perf.expensive_rendering" Value="1" />\1\2'),
     'vendor/etc/sensors/hals.conf': blob_fixup()
         .add_line_if_missing('sensors.udfps.so'),
     'vendor/lib64/libqcodec2_core.so': blob_fixup()
